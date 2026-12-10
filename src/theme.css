@@ -1,0 +1,72 @@
+/* Todas as cores ficam aqui. Para mudar a paleta do evento, edite só este bloco. */
+:root {
+  --bg: #0d0d0f;
+  --surface: #232427;
+  --surface-soft: rgba(35, 36, 39, 0.5);
+  --border: #4e4f55;
+  --border-soft: rgba(78, 79, 85, 0.8);
+  --gold: #d8b24a;
+  --gold-soft: rgba(216, 178, 74, 0.35);
+  --gold-faint: rgba(216, 178, 74, 0.08);
+  --text: #fff4de;
+  --text-dim: rgba(255, 244, 222, 0.6);
+  --text-faint: rgba(255, 244, 222, 0.42);
+  --danger: #e5736a;
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
