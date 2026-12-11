@@ -6,7 +6,7 @@
 
 **Sorteios, bingo e votação ao vivo para eventos de gala, em preto e dourado.**
 
-[![Demonstração online](https://img.shields.io/badge/Demonstra%C3%A7%C3%A3o-ver%20online-d6b046?style=for-the-badge&labelColor=0b0b0d)](https://SEU-ENDERECO.vercel.app)
+[![Demonstração online](https://img.shields.io/badge/Demonstra%C3%A7%C3%A3o-ver%20online-d6b046?style=for-the-badge&labelColor=0b0b0d)](https://meraki-awards.vercel.app/)
 
 ![React](https://img.shields.io/badge/React-19-0b0b0d?style=flat-square&logo=react&logoColor=61dafb)
 ![Vite](https://img.shields.io/badge/Vite-8-0b0b0d?style=flat-square&logo=vite&logoColor=ffd62e)
