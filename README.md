@@ -65,7 +65,7 @@ Contagem regressiva em tela cheia no telão, com atalhos de 1, 3, 5, 10 e 15 min
 
 Os convidados votam em quesitos criados pelo operador, e o resultado é revelado no telão, um quesito por vez.
 
-1. O operador cria, edita, reordena e exclui **quesitos** e seleciona quem pode ser **candidato**. Todos os presentes votam.
+1. O operador cria, edita, reordena e exclui **quesitos** e escolhe, **para cada quesito**, quem pode ser **candidato**. Todos os presentes votam em todos os quesitos.
 2. O painel gera um **QR Code** e o exibe no telão, com o total de votos chegando em tempo real.
 3. Cada convidado abre a página no celular, sem login, e vota **uma vez por quesito**.
 4. O operador **encerra a votação** e conduz a **revelação** com suspense, avançando e voltando entre os quesitos. O telão mostra o vencedor e, se quiser, o 2º e o 3º lugar.

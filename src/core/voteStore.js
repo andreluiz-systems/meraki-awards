@@ -15,17 +15,17 @@ const fresh = () => ({
 export const useVote = create(
   persist(
     (set) => ({
-      quesitos: [], // { id, nome }
-      candidateIds: [], // ids de convidados que podem ser votados
+      quesitos: [], // { id, nome, candidatos: [ids de convidados que podem ser votados neste quesito] }
       options: { ...VOTE_DEFAULTS },
       publicUrl: '',
       senha: '',
       ...fresh(),
 
-      addQuesito: (nome) => {
+      /** Cria um quesito. `candidatos` é a lista inicial (o painel passa uma cópia da lista do quesito aberto). */
+      addQuesito: (nome, candidatos = []) => {
         const clean = nome.trim()
         if (!clean) return
-        set((s) => ({ quesitos: [...s.quesitos, { id: newId(), nome: clean }] }))
+        set((s) => ({ quesitos: [...s.quesitos, { id: newId(), nome: clean, candidatos: [...candidatos] }] }))
       },
       renameQuesito: (id, nome) =>
         set((s) => ({ quesitos: s.quesitos.map((q) => (q.id === id ? { ...q, nome } : q)) })),
@@ -40,11 +40,23 @@ export const useVote = create(
           return { quesitos: next }
         }),
 
-      toggleCandidate: (id) =>
+      toggleCandidate: (qid, id) =>
         set((s) => ({
-          candidateIds: s.candidateIds.includes(id) ? s.candidateIds.filter((x) => x !== id) : [...s.candidateIds, id],
+          quesitos: s.quesitos.map((q) => {
+            if (q.id !== qid) return q
+            const has = q.candidatos.includes(id)
+            return { ...q, candidatos: has ? q.candidatos.filter((x) => x !== id) : [...q.candidatos, id] }
+          }),
         })),
-      setCandidates: (ids) => set({ candidateIds: ids }),
+      setCandidates: (qid, ids) =>
+        set((s) => ({ quesitos: s.quesitos.map((q) => (q.id === qid ? { ...q, candidatos: [...ids] } : q)) })),
+      /** Copia a lista de candidatos de um quesito para todos os outros. */
+      copyCandidatesToAll: (qid) =>
+        set((s) => {
+          const from = s.quesitos.find((q) => q.id === qid)
+          if (!from) return s
+          return { quesitos: s.quesitos.map((q) => ({ ...q, candidatos: [...from.candidatos] })) }
+        }),
 
       setVoteOptions: (patch) => set((s) => ({ options: { ...s.options, ...patch } })),
       setConn: (patch) => set(patch),
@@ -60,7 +72,16 @@ export const useVote = create(
     }),
     {
       name: VOTE_STORAGE_KEY,
-      version: 1,
+      version: 2,
+      // v1 tinha uma lista única de candidatos (candidateIds). Cada quesito existente passa a começar com essa mesma lista.
+      migrate: (old, version) => {
+        if (version >= 2) return old
+        const { candidateIds = [], ...rest } = old ?? {}
+        return {
+          ...rest,
+          quesitos: (rest.quesitos ?? []).map((q) => ({ ...q, candidatos: q.candidatos ?? [...candidateIds] })),
+        }
+      },
     },
   ),
 )

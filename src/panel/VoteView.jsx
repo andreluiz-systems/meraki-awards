@@ -43,7 +43,7 @@ function useAction() {
 export default function VoteView() {
   const phase = useVote((s) => s.phase)
   const sub = {
-    config: 'Todos os convidados votam pelo celular. Só os candidatos selecionados podem ser votados.',
+    config: 'Todos os convidados votam pelo celular. Cada quesito tem a sua lista de candidatos.',
     aberta: 'Acompanhe quantos votos já chegaram. Os nomes só aparecem na revelação.',
     encerrada: 'Votação encerrada. Conduza a revelação quesito por quesito.',
   }[phase]
@@ -77,14 +77,18 @@ function ConfigPhase() {
   const testing = useAction()
 
   const valid = new Set(guests.map((g) => g.id))
-  const picked = v.candidateIds.filter((id) => valid.has(id))
+  const [selId, setSelId] = useState(null)
+  const sel = v.quesitos.find((q) => q.id === selId) ?? v.quesitos[0] ?? null
+  const countOf = (q) => (q.candidatos ?? []).filter((id) => valid.has(id)).length
+  const picked = sel ? (sel.candidatos ?? []).filter((id) => valid.has(id)) : []
   const visible = guests.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()))
   const problems = openProblems()
   const link = voteLink(v.publicUrl)
 
   function addQuesito(e) {
     e.preventDefault()
-    v.addQuesito(novo)
+    // O quesito novo começa com uma cópia da lista do quesito aberto.
+    v.addQuesito(novo, sel ? picked : [])
     setNovo('')
   }
 
@@ -94,14 +98,20 @@ function ConfigPhase() {
         {v.quesitos.length === 0 && <p className="muted">Nenhum quesito ainda. Adicione abaixo, por exemplo "Melhor look da noite".</p>}
         <ol className="vv-quesitos">
           {v.quesitos.map((q, i) => (
-            <li key={q.id}>
-              <span className="num">{i + 1}</span>
+            <li key={q.id} className={q.id === sel?.id ? 'sel' : ''}>
+              <button className="num vv-num" onClick={() => setSelId(q.id)} aria-label={`Editar candidatos do quesito ${i + 1}`} aria-pressed={q.id === sel?.id}>
+                {i + 1}
+              </button>
               <input
                 type="text"
                 value={q.nome}
                 onChange={(e) => v.renameQuesito(q.id, e.target.value)}
+                onFocus={() => setSelId(q.id)}
                 aria-label={`Nome do quesito ${i + 1}`}
               />
+              <button className={`vv-pill ${countOf(q) < 2 ? 'warn' : ''}`} onClick={() => setSelId(q.id)} title="Candidatos deste quesito">
+                {countOf(q)} {countOf(q) === 1 ? 'candidato' : 'candidatos'}
+              </button>
               <button className="icon-btn" onClick={() => v.moveQuesito(q.id, -1)} disabled={i === 0} aria-label="Subir">
                 ↑
               </button>
@@ -125,19 +135,23 @@ function ConfigPhase() {
             + Adicionar
           </button>
         </form>
-        <p className="muted">A ordem da lista é a ordem da revelação no telão.</p>
+        <p className="muted">A ordem da lista é a ordem da revelação no telão. Clique em um quesito para escolher quem pode ser votado nele.</p>
       </Card>
 
-      <Card title="Candidatos da votação">
+      <Card title={sel ? `Candidatos: ${sel.nome || 'quesito sem nome'}` : 'Candidatos do quesito'}>
+        {!sel ? (
+          <p className="muted">Crie um quesito para escolher os candidatos dele.</p>
+        ) : (
+        <>
         <div className="vv-cand-head">
           <strong className="vv-gold">
             {picked.length} de {guests.length} selecionados
           </strong>
           <span className="vv-cand-btns">
-            <button className="btn ghost" onClick={() => v.setCandidates(guests.map((g) => g.id))} disabled={!guests.length}>
+            <button className="btn ghost" onClick={() => v.setCandidates(sel.id, guests.map((g) => g.id))} disabled={!guests.length}>
               Todos
             </button>
-            <button className="btn ghost" onClick={() => v.setCandidates([])} disabled={!picked.length}>
+            <button className="btn ghost" onClick={() => v.setCandidates(sel.id, [])} disabled={!picked.length}>
               Limpar
             </button>
           </span>
@@ -149,11 +163,11 @@ function ConfigPhase() {
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar participante" aria-label="Buscar participante" />
             <ul className="vv-cands">
               {visible.map((g) => {
-                const on = v.candidateIds.includes(g.id)
+                const on = sel.candidatos.includes(g.id)
                 return (
                   <li key={g.id}>
                     <label className={`vv-cand ${on ? 'on' : ''}`}>
-                      <input type="checkbox" checked={on} onChange={() => v.toggleCandidate(g.id)} />
+                      <input type="checkbox" checked={on} onChange={() => v.toggleCandidate(sel.id, g.id)} />
                       <span>{g.name}</span>
                     </label>
                   </li>
@@ -162,7 +176,12 @@ function ConfigPhase() {
             </ul>
           </>
         )}
-        <p className="muted">Todos os convidados podem votar. Estes são os que podem ser votados, em todos os quesitos.</p>
+        <button className="btn ghost" onClick={() => v.copyCandidatesToAll(sel.id)} disabled={v.quesitos.length < 2}>
+          Copiar esta lista para todos os quesitos
+        </button>
+        <p className="muted">Todos os convidados podem votar. Estes são os que podem ser votados neste quesito.</p>
+        </>
+        )}
       </Card>
 
       <div className="vv-side">

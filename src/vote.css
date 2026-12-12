@@ -230,3 +230,12 @@
 .vv-add button { white-space: nowrap; }
 .vv-side .slider-wrap input[type='range'] { width: 110px; }
 .vv-side .option-row { gap: 12px; }
+
+/* candidatos por quesito */
+.vv-quesitos li { padding: 4px; border-radius: 12px; border: 1px solid transparent; }
+.vv-quesitos li.sel { background: var(--gold-faint); border-color: var(--gold-soft); }
+.vv-num { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; }
+.vv-pill { white-space: nowrap; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--gold-soft); background: transparent; color: var(--gold); cursor: pointer; }
+.vv-pill.warn { color: #ff9d6b; border-color: #ff9d6b; }
+.vv-quesitos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 8px; row-gap: 6px; }
+.vv-quesitos li .vv-pill { grid-column: 2; grid-row: 2; justify-self: start; }

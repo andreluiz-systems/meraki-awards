@@ -37,7 +37,9 @@ export function openProblems() {
   const problems = []
   if (!v.quesitos.length) problems.push('Crie pelo menos um quesito.')
   const guests = new Set(useStore.getState().guests.map((g) => g.id))
-  if (v.candidateIds.filter((id) => guests.has(id)).length < 2) problems.push('Selecione pelo menos 2 candidatos.')
+  const poucos = v.quesitos.filter((q) => (q.candidatos ?? []).filter((id) => guests.has(id)).length < 2)
+  if (poucos.length === 1) problems.push(`O quesito "${poucos[0].nome}" precisa de pelo menos 2 candidatos.`)
+  else if (poucos.length > 1) problems.push(`${poucos.length} quesitos precisam de pelo menos 2 candidatos: ${poucos.map((q) => `"${q.nome}"`).join(', ')}.`)
   if (!voteLink(v.publicUrl)) problems.push('Informe o endereço público da votação.')
   if (!v.senha) problems.push('Informe a senha do operador.')
   return problems
@@ -62,11 +64,14 @@ export function showQr() {
 export async function openVote() {
   const v = useVote.getState()
   const guests = useStore.getState().guests
-  const picked = new Set(v.candidateIds)
-  const candidatos = guests.filter((g) => picked.has(g.id)).map((g) => ({ id: g.id, nome: g.name }))
+  const byId = new Map(guests.map((g) => [g.id, g]))
+  const lists = v.quesitos.map((q) => (q.candidatos ?? []).filter((id) => byId.has(id)))
+  // Lista global = união das listas dos quesitos (o banco confere o candidato nela e depois na lista do quesito).
+  const union = new Set(lists.flat())
+  const candidatos = guests.filter((g) => union.has(g.id)).map((g) => ({ id: g.id, nome: g.name }))
   // Cada rodada usa ids novos: os celulares lembram em que quesito votaram, e uma rodada nova não pode herdar isso.
   const round = Math.random().toString(36).slice(2, 6)
-  const config = { quesitos: v.quesitos.map((q) => ({ id: `${q.id}_${round}`, nome: q.nome })), candidatos }
+  const config = { quesitos: v.quesitos.map((q, i) => ({ id: `${q.id}_${round}`, nome: q.nome, candidatos: lists[i] })), candidatos }
   need(await adminAbrir(v.senha, config))
   useVote.getState().resetRound()
   useVote.setState({ phase: 'aberta', snapshot: config })
@@ -139,6 +144,16 @@ export function quesitoInfo(qid) {
   return { ranked, top, tie: top.length > 1, done: v.reveal.done[qid] ?? null, names }
 }
 
+/** Nomes que giram no suspense: só os candidatos do quesito (ou todos, se o quesito não tiver lista). */
+function poolNames(snapshot, qid) {
+  const q = snapshot.quesitos.find((x) => x.id === qid)
+  const ids = q?.candidatos?.length ? new Set(q.candidatos) : null
+  return snapshot.candidatos
+    .filter((c) => !ids || ids.has(c.id))
+    .map((c) => c.nome)
+    .slice(0, 60)
+}
+
 function stateFor(qid, winnersIds, animate) {
   const v = useVote.getState()
   const list = revealQuesitos(v.snapshot)
@@ -158,7 +173,7 @@ function stateFor(qid, winnersIds, animate) {
     showVotes: v.options.showVotes,
     podiumOn: v.options.podium,
     split: winnersIds.length > 1,
-    pool: v.snapshot.candidatos.map((c) => c.nome).slice(0, 60),
+    pool: poolNames(v.snapshot, qid),
     seconds: v.options.seconds,
     sound: v.options.sound && useStore.getState().options.sound !== false,
     confetti: useStore.getState().options.confetti,

@@ -56,11 +56,11 @@ Os dados ficam salvos no navegador deste computador. Use sempre o mesmo navegado
 
 ## Votação (usa internet)
 
-Todos os convidados votam pelo celular, sem login. Só os candidatos que você selecionar podem ser votados.
+Todos os convidados votam pelo celular, sem login. Cada quesito tem a sua própria lista de candidatos: só quem você selecionar naquele quesito aparece para ser votado.
 
 **Como usar no evento**
 
-1. Aba **Votação**: crie os quesitos (pode reordenar e excluir antes de abrir), marque os candidatos, ajuste as opções.
+1. Aba **Votação**: crie os quesitos (pode reordenar e excluir antes de abrir), clique em um quesito e marque os candidatos dele (um quesito novo começa com uma cópia da lista do quesito aberto, e o botão "Copiar esta lista para todos os quesitos" repete a lista nos demais). Cada quesito precisa de pelo menos 2 candidatos. Depois ajuste as opções.
 2. Em **Conexão**, informe o endereço onde o site está hospedado e a senha do operador. Clique em **Testar conexão**.
 3. **Gerar QR Code e abrir votação**. O QR aparece no painel e vai para o telão (botão **QR no telão**). O telão mostra o total de votos chegando.
 4. **Encerrar votação** quando acabar. Ninguém mais consegue votar.
